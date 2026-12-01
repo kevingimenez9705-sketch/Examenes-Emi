@@ -252,10 +252,11 @@ thead th{background:#F7FAFF;font-weight:700;color:var(--gris)}
           </ul>
         </div>
 
-        <div class="campo"><label for="f_nombre">Nombre</label><input id="f_nombre" autocomplete="given-name"></div>
-        <div class="campo"><label for="f_apellido">Apellido</label><input id="f_apellido" autocomplete="family-name"></div>
+        <p class="gris oculto" id="rindeComo" style="font-size:.95rem"></p>
+        <div class="campo" id="c_nombre"><label for="f_nombre">Nombre</label><input id="f_nombre" autocomplete="given-name"></div>
+        <div class="campo" id="c_apellido"><label for="f_apellido">Apellido</label><input id="f_apellido" autocomplete="family-name"></div>
         <div class="campo"><label for="f_correo">Correo</label><input id="f_correo" type="email" autocomplete="email"></div>
-        <div class="campo"><label for="f_local">Local</label><select id="f_local"></select></div>
+        <div class="campo" id="c_local"><label for="f_local">Local</label><select id="f_local"></select></div>
 
         <p class="gris" style="font-size:.85rem;margin-top:1.5rem">Al comenzar se activa la pantalla completa y el control de salida.</p>
         <button class="btn" id="btnComenzar" style="margin-top:.5rem">Comenzar examen</button>
@@ -322,8 +323,8 @@ function armarNiveles(cantidades = [20, 20, 20]) {
 // Mania es una marca aparte de Sabores (marca "mania" en el servidor), con dos zonales:
 const LOCALES_MANIA_PROPIOS = ["Ciudadela", "Isidro Casanova"];      // zonal Tamara Migoya
 const LOCALES_MANIA_FRANQUICIAS = ["Del Viso", "Monte Castro"];      // zonal María José Cóceres
-const LOCALES_SABORES = ["Chilavert", "Caballito 1", "Lomas de Zamora 3", "Lomas de Zamora 4", "Lomas de Zamora 5", "Santa Fe 1", "Villa Urquiza", "Entre Rios", "Boedo", "Pellegrini", "Villa del Parque", "Liniers 1", "Liniers 2", "Ciudadela", "Pompeya", "Caballito 2", "Barracas", "Pueyrredon 1", "Pueyrredon 2", "Constitucion", "Flores", "Belgrano", "Lavalle 1", "Lavalle 2", "Tucuman", "Florida", "Retiro", "Jose C Paz 1", "Jose C Paz 2", "Del Viso", "Grand Bourg", "Don Torcuato", "Santos Lugares", "Bella Vista", "William Morris", "Cruce Castelar", "Loma Hermosa", "Hurlingham 1", "Hurlingham 2", "Caseros 1", "Caseros 2", "El Palomar", "Manuel Alberti", "Sourdeaux", "Tortuguitas", "Los Polvorines", "San Miguel 1", "San Miguel 2", "San Miguel 3", "Pilar 1", "Pilar 2", "Crovara", "Tapiales", "Laferrere 1", "Laferrere 2", "Gonzalez Catan", "La Plata 1", "La Plata 2", "La Plata 3", "La Plata 4", "Lezama", "Berazategui 1", "Berazategui 2", "Solano", "Varela", "Cruce Varela", "Varela 2", "Mar del Plata 1", "Mar del Plata 2", "Mar del Plata 3", "Mar del Plata 4", "Mar del Plata 5", "Adrogue", "Banfield", "Temperley 1", "Temperley 2", "Lanus 2", "Lanus 3", "Claypole", "Quilmes 1", "Quilmes 2", "Quilmes 3", "Wilde", "Gerli", "El Jaguel", "Monte Grande 1", "Monte Grande 2", "Tristan Suarez", "Glew", "Ezeiza", "Lanus 4", "Valentina Alsina", "Burzaco", "Zarate", "Escobar 1", "Maschwitz", "Boulogne", "Benavidez", "Escobar 2", "San Fernando", "San Isidro 1", "San Isidro 2", "Virreyes", "Tigre", "Pacheco 2", "Pte Saavedra", "Vicente Lopez", "Munro", "Villa Adelina", "Jose Leon Suarez", "Martinez", "Pacheco 1", "El Talar", "Olivos", "Garin", "Savio", "San Martin 1", "San Martin 2", "Villa Ballester 1", "Villa Ballester 2", "Rosario 1", "Rosario 2", "Rosario 3", "San Nicolas", "Ramos Mejia 1", "Ramos Mejia 2", "Ramos Mejia 3", "Haedo", "Ituzaingo", "Moron 1", "Moron 2", "Moron 3", "Moron 4", "Moron 5", "Lujan", "General Rodriguez", "Moreno 1", "Moreno 2", "Paso del Rey", "Merlo 1", "Merlo 2", "Merlo 3", "Rafael Castillo", "Padua", "Corrientes 1", "Corrientes 2", "Corrientes 3", "Corrientes 4", "Lomas del Mirador", "San Justo 1", "San Justo 2", "San Justo 3", "Parana", "Cordoba", "Santa Fe Capital", "Campana", "Flores 2", "Lugano", "Moreno 3", "Obelisco", "Recoleta", "Villa Real", "Villa Soldati"];
-const LOCALES_HEX = ["Avellaneda", "Wilde", "Pompeya", "Rosario", "Quilmes", "Monte Grande", "Lomas de Zamora", "Banfield", "La Plata", "Berazategui", "Solano", "Varela", "Glew", "Temperley", "Lanus", "Adrogué", "Florida", "Tucuman", "Once", "Callao", "Pueyrredon", "Pellegrini", "Castelar", "Merlo", "Ramos", "Moreno", "El Palomar", "Rodriguez", "Lujan", "Zarate", "Garin", "Laferrere", "Moron", "Crovara", "San Justo", "Polvorines", "Tortuguitas", "Pilar", "Alberti", "Jose C. Paz", "San Miguel", "Grand Bourg", "Talar", "Caballito", "Liniers", "Flores", "Flores 2", "Mataderos", "Loma Hermosa", "Hurlingham", "Caseros", "Munro", "José L. Suarez", "Olivos", "San Isidro", "Boulogne", "Villa Adelina", "Villa Ballester", "San Fernando", "Virreyes", "Pacheco", "Vicente Lopez", "Lezama", "Cordoba", "Chilavert", "Obelisco", "San Martin"];
+const LOCALES_SABORES = ["Chilavert", "Caballito 1", "Lomas de Zamora 3", "Lomas de Zamora 4", "Lomas de Zamora 5", "Santa Fe 1", "Villa Urquiza", "Entre Rios", "Boedo", "Pellegrini", "Villa del Parque", "Liniers 1", "Liniers 2", "Ciudadela", "Pompeya", "Caballito 2", "Barracas", "Pueyrredon 1", "Pueyrredon 2", "Constitucion", "Flores", "Belgrano", "Lavalle 1", "Tucuman", "Florida", "Retiro", "Jose C Paz 1", "Jose C Paz 2", "Del Viso", "Grand Bourg", "Don Torcuato", "Santos Lugares", "Bella Vista", "William Morris", "Cruce Castelar", "Loma Hermosa", "Hurlingham 1", "Hurlingham 2", "Caseros 1", "Caseros 2", "El Palomar", "Manuel Alberti", "Sourdeaux", "Tortuguitas", "Los Polvorines", "San Miguel 1", "San Miguel 2", "San Miguel 3", "Pilar 1", "Pilar 2", "Crovara", "Tapiales", "Laferrere 1", "Laferrere 2", "Gonzalez Catan", "La Plata 1", "La Plata 2", "La Plata 3", "La Plata 4", "Lezama", "Berazategui 1", "Berazategui 2", "Solano", "Varela", "Cruce Varela", "Varela 2", "Mar del Plata 1", "Mar del Plata 2", "Mar del Plata 3", "Mar del Plata 4", "Mar del Plata 5", "Adrogue", "Banfield", "Temperley 1", "Temperley 2", "Lanus 2", "Lanus 3", "Claypole", "Quilmes 1", "Quilmes 2", "Quilmes 3", "Wilde", "Gerli", "El Jaguel", "Monte Grande 1", "Monte Grande 2", "Tristan Suarez", "Glew", "Ezeiza", "Lanus 4", "Valentina Alsina", "Burzaco", "Zarate", "Escobar 1", "Maschwitz", "Boulogne", "Benavidez", "Escobar 2", "San Fernando", "San Isidro 1", "San Isidro 2", "Virreyes", "Tigre", "Pacheco 2", "Pacheco 3", "Pte Saavedra", "Vicente Lopez", "Munro", "Villa Adelina", "Jose Leon Suarez", "Martinez", "Pacheco 1", "El Talar", "Olivos", "Garin", "Savio", "San Martin 1", "San Martin 2", "Villa Ballester 1", "Villa Ballester 2", "Rosario 1", "Rosario 2", "Rosario 3", "San Nicolas", "Ramos Mejia 1", "Ramos Mejia 2", "Ramos Mejia 3", "Haedo", "Ituzaingo", "Moron 1", "Moron 2", "Moron 3", "Moron 4", "Moron 5", "Lujan", "General Rodriguez", "Moreno 1", "Moreno 2", "Paso del Rey", "Merlo 1", "Merlo 2", "Merlo 3", "Rafael Castillo", "Padua", "Corrientes 1", "Corrientes 2", "Corrientes 3", "Corrientes 4", "Lomas del Mirador", "San Justo 1", "San Justo 2", "San Justo 3", "Parana", "Cordoba", "Santa Fe Capital", "Campana", "Flores 2", "Lugano", "Villa Real", "Lacroze", "Parque Chacabuco", "Palermo", "Mar del Plata 6", "Tandil", "Villa Maria", "Pergamino"];
+const LOCALES_HEX = ["Avellaneda", "Wilde", "Pompeya", "Rosario", "Quilmes", "Monte Grande", "Lomas de Zamora", "Banfield", "La Plata", "Berazategui", "Solano", "Varela", "Glew", "Temperley", "Lanus", "Adrogué", "Florida", "Tucuman", "Once", "Callao", "Pueyrredon", "Pellegrini", "Castelar", "Merlo", "Ramos", "Moreno", "El Palomar", "Rodriguez", "Lujan", "Zarate", "Garin", "Laferrere", "Moron", "Crovara", "San Justo", "Polvorines", "Tortuguitas", "Pilar", "Alberti", "Jose C. Paz", "San Miguel", "Grand Bourg", "Talar", "Caballito", "Liniers", "Flores", "Flores 2", "Mataderos", "Loma Hermosa", "Hurlingham", "Caseros", "Munro", "José L. Suarez", "Olivos", "San Isidro", "Boulogne", "Villa Adelina", "Villa Ballester", "San Fernando", "Virreyes", "Pacheco", "Vicente Lopez", "Cordoba", "Chilavert", "San Martin", "Escobar"];
 
 // "examen" es la marca que usan el servidor y el Campus (sabores / hex / mania): Mania Propios y
 // Mania Franquicias rinden el mismo examen y comparten el progreso por DNI.
@@ -351,6 +352,7 @@ let restante = 0;
 let aprobados = [];           // ids de niveles aprobados por el DNI
 let habilitados = [];         // ids de niveles habilitados a mano por Capacitación
 let desaprobados = {};        // nivel -> fecha ISO del último intento no aprobado
+let perfil = null;            // { nombre, local } del registro (listado de RR.HH. o perfil del manual)
 let cronometro = null;
 let inicio = null;
 let motivoCierre = null;
@@ -414,6 +416,8 @@ function elegirMarca(m) {
   aprobados = [];
   habilitados = [];
   desaprobados = {};
+  perfil = null;
+  mostrarPerfil();
   $("bloqueNiveles").classList.add("oculto");
   $("estadoDni").textContent = "";
   mostrarManual(null);
@@ -428,7 +432,8 @@ async function leerProgreso(dni) {
   const r = await rpc("estado_dni", { p_marca: marca.examen, p_dni: dni });
   if (!r.ok) throw new Error("Supabase " + r.status);
   const d = (await r.json()) || {};
-  return { aprobados: d.aprobados || [], habilitados: d.habilitados || [], desaprobados: d.desaprobados || {} };
+  return { aprobados: d.aprobados || [], habilitados: d.habilitados || [], desaprobados: d.desaprobados || {},
+    requiereRegistro: !!d.requiere_registro, registrado: d.registrado !== false, perfil: d.perfil || null };
 }
 
 function rpc(nombre, datos) {
@@ -506,16 +511,25 @@ pintarMarcas();
 
 $("f_dni").addEventListener("input", () => {
   $("f_dni").value = limpiarDni($("f_dni").value).slice(0, 8);
-  $("bloqueNiveles").classList.add("oculto"); $("estadoDni").textContent = ""; mostrarManual(null); });
+  $("bloqueNiveles").classList.add("oculto"); $("estadoDni").textContent = ""; mostrarManual(null);
+  perfil = null; mostrarPerfil(); });
 $("f_dni").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnConsultar").click(); });
 
 // Manual operativo interactivo (Sabores / Extremas): abre personalizado según el DNI
 const MANUALES = { sabores: "manual/sabores.html", hex: "manual/extremas.html" };
-function mostrarManual(dni) {
+function mostrarManual(dni, registrarse) {
   const a = $("lnkManual"), url = MANUALES[marca.examen];
   if (!dni || !url) { a.classList.add("oculto"); return; }
   a.href = url + "?dni=" + encodeURIComponent(dni);
+  a.textContent = registrarse ? "📘 Registrarme en el manual" : "📘 Ver mi manual operativo";
   a.classList.remove("oculto");
+}
+
+// Con perfil registrado se rinde con esos datos: no se piden nombre, apellido ni local.
+function mostrarPerfil() {
+  ["c_nombre", "c_apellido", "c_local"].forEach((id) => $(id).classList.toggle("oculto", !!perfil));
+  $("rindeComo").classList.toggle("oculto", !perfil);
+  if (perfil) $("rindeComo").textContent = "Rendís como " + perfil.nombre + (perfil.local ? " · Local " + perfil.local : "") + ".";
 }
 
 $("btnConsultar").addEventListener("click", async () => {
@@ -529,7 +543,16 @@ $("btnConsultar").addEventListener("click", async () => {
     aprobados = prog.aprobados;
     habilitados = prog.habilitados;
     desaprobados = prog.desaprobados;
+    perfil = prog.perfil;
     postulante.dni = dni;
+    // Todo empieza en el registro del manual: sin registro no se rinde (Sabores y Extremas).
+    if (prog.requiereRegistro && !prog.registrado) {
+      $("estadoDni").textContent = "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo y después volvé a rendir.";
+      $("bloqueNiveles").classList.add("oculto");
+      mostrarManual(dni, true);
+      return;
+    }
+    mostrarPerfil();
     const tope = nivelHabilitado();
     const habilitado = tope > 0 && !aprobados.includes(NIVELES[tope].id)
       ? "Capacitación te habilitó para rendir el nivel " + NIVELES[tope].nombre + "." : "";
@@ -551,8 +574,9 @@ $("btnComenzar").addEventListener("click", async () => {
   postulante.apellido = $("f_apellido").value.trim();
   postulante.correo = $("f_correo").value.trim();
   postulante.local  = $("f_local").value.trim();
+  if (perfil) { postulante.nombre = perfil.nombre; postulante.apellido = ""; postulante.local = perfil.local || ""; }
   if (!postulante.dni || !nivel) { alert("Consultá tu DNI y elegí un nivel."); return; }
-  if (!postulante.nombre || !postulante.apellido || !postulante.local) {
+  if (!perfil && (!postulante.nombre || !postulante.apellido || !postulante.local)) {
     alert("Completá nombre, apellido y local para comenzar.");
     return;
   }
@@ -573,7 +597,8 @@ $("btnComenzar").addEventListener("click", async () => {
   btn.textContent = "Comenzar examen";
   if (datos.error || !datos.token) {
     const msg = String(datos.error || "");
-    alert(/48 hs/.test(msg) ? "Todavía no podés volver a rendir este nivel. Repasá el manual e intentalo más adelante."
+    alert(/registrado/.test(msg) ? "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo."
+      : /48 hs/.test(msg) ? "Todavía no podés volver a rendir este nivel. Repasá el manual e intentalo más adelante."
       : /aprobado/.test(msg) ? "Ya aprobaste este nivel."
       : /habilitado/.test(msg) ? "Este nivel todavía no está habilitado para tu DNI."
       : "No se pudo iniciar el examen. Revisá tu conexión y probá de nuevo.");
@@ -592,7 +617,7 @@ $("btnComenzar").addEventListener("click", async () => {
   $("examen").classList.remove("oculto");
   $("cabecera").classList.remove("oculto");
   $("pie").classList.remove("oculto");
-  $("quien").textContent = marca.nombre + " · " + postulante.nombre + " " + postulante.apellido + " · Nivel " + nivel.nombre;
+  $("quien").textContent = marca.nombre + " · " + [postulante.nombre, postulante.apellido].filter(Boolean).join(" ") + " · Nivel " + nivel.nombre;
   armarRiel();
   arrancarReloj();
   pintar();
