@@ -393,7 +393,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
 .rolehdr input{background:transparent;border:none;border-bottom:1.5px dashed var(--gold2);color:#fff;font:600 12px Poppins;width:90px;outline:none}
 
 /* ===== Portada ===== */
-.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:10px}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:10px}
 .role{background:#fff;border:1.5px solid var(--gold);border-radius:0 18px 18px 18px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:.25s}
 .role:hover{box-shadow:0 14px 28px rgba(0,0,0,.1);transform:translateY(-3px)}
 .role .rh{display:flex;align-items:center;gap:12px}
@@ -609,7 +609,9 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
 .ring.big{width:100px;height:100px}
 
 @media screen and (max-width:900px){
-  .rolesw button{padding:5px 9px;font-size:11px}
+  .rolesw button{padding:5px 9px;font-size:11px;flex:none}
+  .rolesw{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .rolesw::-webkit-scrollbar{display:none}
   .roles,.fd-grid,.cinta,.billflow,.proto,.pas,.emerg,.provs,.kpis,.cal-wrap,.check-list.c3,.usenouse{grid-template-columns:1fr}
   .circuit{grid-template-columns:1fr 1fr}
   .cs::after{display:none}
@@ -620,7 +622,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
 @media print{
   .rolehdr input{color:var(--ink);border-bottom-color:var(--ink)}
   .rolehdr label{background:#fff;color:var(--ink);border:1px solid var(--ink)}
-  .roles{grid-template-columns:repeat(3,1fr)}.role{padding:10px}.role h4{font-size:13px}.idx li{font-size:9px;padding:5px 6px 5px 30px}.idx li b{font-size:9.5px}
+  .roles{grid-template-columns:repeat(4,1fr)}.role{padding:10px}.role h4{font-size:13px}.idx li{font-size:9px;padding:5px 6px 5px 30px}.idx li b{font-size:9.5px}
   .role .ci{width:50px;height:50px}
   .firma{display:grid!important}
   .fdl .ck{font-size:10.5px;padding:7px 10px}
@@ -634,6 +636,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
   .home-hero .lg{width:150px}
   .home-hero h2{font-size:38px}
   body[data-role=emp] .sheet:not([data-role=emp]),
+  body[data-role=ent] .sheet:not([data-role=ent]),
   body[data-role=enc] .sheet:not([data-role=enc]),
   body[data-role=ger] .sheet:not([data-role=ger]),
   body[data-role=none] .sheet:not([data-role=all]){display:none!important}
@@ -1070,7 +1073,7 @@ body{background:var(--bg)}
   <div class="top-in">
     <img class="logo" src="" data-img="logo_w" alt="Extremas">
     <div class="tt"><small>Manual operativo</small><h1 id="roleTitle">BIENVENIDA <em>| Extremas</em></h1></div>
-    <div class="rolesw" id="rolesw"><button data-r="none">Bienvenida</button><button data-r="emp">Empleado</button><button data-r="enc">Encargado</button><button data-r="ger">Gerente</button></div>
+    <div class="rolesw" id="rolesw"><button data-r="none">Bienvenida</button><button data-r="emp">Empleado</button><button data-r="ent">Entrenador</button><button data-r="enc">Encargado</button><button data-r="ger">Gerente</button></div>
     <div class="mxuser" style="display:none"><div id="mxUser"></div><span id="mxSave" class="mxs" title="Progreso guardado"></span><button id="mxOut" title="Salir">Salir</button></div>
     <button class="pbtn" id="printBtn"><svg><use href="#i-print"/></svg><span>Imprimir / Guardar PDF</span></button>
   </div>
@@ -1115,8 +1118,18 @@ body{background:var(--bg)}
       </ol>
       <button class="btn gold screen-only" data-role-go="emp">Entrar como Empleado <svg><use href="#i-arrow"/></svg></button>
     </div>
+    <div class="role" data-r="ent">
+      <div class="rh"><div class="ci"><img src="" data-img="ilu_higiene" alt=""></div><div><span class="n">Rol 2</span><h4>Entrenador</h4></div></div>
+      <p class="rd">Acompañar al ingresante en su primera etapa: cronograma de entrenamiento y registro diario en calendario, con todo el historial guardado.</p>
+      <ol class="idx">
+        <li data-to="ent-aprendices"><b>Ficha 1: Aprendices</b><span>Abrí el cronograma con el DNI del aprendiz, completá su ficha (posición, duración, inicio y fin) y sumá observaciones.</span></li>
+        <li data-to="ent-crono"><b>Ficha 2: Cronograma · Primera etapa</b><span>Bienvenida, objetivos, equipamiento, producción, servicio, PEPS y vencimientos: se tilda una vez, con fecha y quién lo marcó.</span></li>
+        <li data-to="ent-diario"><b>Ficha 3: Registro diario</b><span>Calendario con asistencia, vestimenta, higiene, seguridad de las comidas y limpieza: se completa todos los días sin borrar lo anterior.</span></li>
+      </ol>
+      <button class="btn gold screen-only" data-role-go="ent">Entrar como Entrenador <svg><use href="#i-arrow"/></svg></button>
+    </div>
     <div class="role">
-      <div class="rh"><div class="ci"><img src="" data-img="ilu_equip" alt=""></div><div><span class="n">Rol 2</span><h4>Encargado de Turno</h4></div></div>
+      <div class="rh"><div class="ci"><img src="" data-img="ilu_equip" alt=""></div><div><span class="n">Rol 3</span><h4>Encargado de Turno</h4></div></div>
       <p class="rd">Control de calidad y equipos, caja y valores, delivery y métricas del turno, contingencias.</p>
       <ol class="idx">
         <li data-to="c-calidad"><b>Ficha 1: Calidad, temperaturas y equipos</b><span>Pirómetro, carnes, cámaras, vatiaje y limpiezas programadas.</span></li>
@@ -1128,7 +1141,7 @@ body{background:var(--bg)}
       <button class="btn gold screen-only" data-role-go="enc">Entrar como Encargado <svg><use href="#i-arrow"/></svg></button>
     </div>
     <div class="role">
-      <div class="rh"><div class="ci"><img src="" data-img="ilu_rrhh" alt=""></div><div><span class="n">Rol 3</span><h4>Gerente de Local</h4></div></div>
+      <div class="rh"><div class="ci"><img src="" data-img="ilu_rrhh" alt=""></div><div><span class="n">Rol 4</span><h4>Gerente de Local</h4></div></div>
       <p class="rd">Abastecimiento, stock en DataLive, métricas PedidosYa, personas en iCheck y cumplimiento legal.</p>
       <ol class="idx">
         <li data-to="g-abast"><b>Ficha 1: Abastecimiento Coca-Cola</b><span>Pedidos, horario límite, feriados, recortes y reintegro.</span></li>
@@ -1546,6 +1559,50 @@ body{background:var(--bg)}
   </div>
   <div class="foot no-print"><button class="btn ghost" data-to="e-equipos"><svg><use href="#i-back"/></svg>Equipos</button><button class="btn" data-to="portada">Volver a la portada <svg><use href="#i-arrow"/></svg></button></div>
   <div class="pnum">6</div>
+</section>
+
+<!-- ============================ ENTRENADOR: CRONOGRAMA PRIMERA ETAPA ============================ -->
+<section class="sheet" data-role="ent" data-s="ent-aprendices" data-title="Aprendices">
+  <div class="badge-logo"><img src="" data-img="logo" alt=""></div>
+  <div class="rolehdr"></div>
+  <div class="cover">
+    <div class="ilu"><img src="" data-img="ilu_atencion" alt=""></div>
+    <div>
+      <div class="ttl"><h2>Cronograma de entrenamiento</h2><span class="sub">Primera etapa</span></div>
+      <p class="lead">Como entrenador acompañás al ingresante en su <b>primera etapa</b>. Abrí su cronograma con el DNI, tildá cada punto cuando lo aprende y completá el <b>registro diario</b> en el calendario. Todo queda guardado con fecha y quién lo marcó: <b>nada se borra</b>.</p>
+    </div>
+  </div>
+  <div class="ent" id="entA"></div>
+  <div class="pnum">1</div>
+</section>
+
+<section class="sheet" data-role="ent" data-s="ent-crono" data-title="Cronograma">
+  <div class="badge-logo"><img src="" data-img="logo" alt=""></div>
+  <div class="rolehdr"></div>
+  <div class="cover">
+    <div class="ilu"><img src="" data-img="ilu_proc" alt=""></div>
+    <div>
+      <div class="ttl"><h2>Cronograma</h2><span class="sub">Primera etapa</span></div>
+      <p class="lead">Lo que el aprendiz tiene que <b>aprender una vez</b>: bienvenida, objetivos, equipos, producción, servicio, PEPS y vencimientos. Se tilda cuando ya lo sabe hacer.</p>
+    </div>
+  </div>
+  <div class="ent" id="entC"></div>
+  <div class="firma print-only" style="grid-template-columns:1fr 1fr 1fr"><div>Firma del empleado</div><div>Firma del entrenador</div><div>Firma del encargado</div></div>
+  <div class="pnum">2</div>
+</section>
+
+<section class="sheet" data-role="ent" data-s="ent-diario" data-title="Registro diario">
+  <div class="badge-logo"><img src="" data-img="logo" alt=""></div>
+  <div class="rolehdr"></div>
+  <div class="cover">
+    <div class="ilu"><img src="" data-img="ilu_higiene" alt=""></div>
+    <div>
+      <div class="ttl"><h2>Registro diario</h2><span class="sub">Calendario</span></div>
+      <p class="lead">Lo que se controla <b>todos los días</b>: asistencia, vestimenta, higiene, seguridad de las comidas y limpieza. Elegí el día en el calendario y marcá ✓ o ✕; los días anteriores quedan guardados.</p>
+    </div>
+  </div>
+  <div class="ent" id="entD"></div>
+  <div class="pnum">3</div>
 </section>
 
 <!-- ============================ ENCARGADO 1 ============================ -->
@@ -2081,6 +2138,7 @@ body{background:var(--bg)}
   /* ---------- Roles y navegación ---------- */
   var ROLES={
     emp:{t:"Empleado / Polivalente",f:[["VERSIÓN","ver"],["FECHA","fec"],["CÓD. ESTACIÓN","est"]]},
+    ent:{t:"Entrenador",f:[["ETAPA","eta"],["SUCURSAL","suc"]]},
     enc:{t:"Encargado de Turno",f:[["VERSIÓN / FECHA","ver"],["TURNO","tur"],["SUCURSAL","suc"]]},
     ger:{t:"Gerente de Local",f:[["VERSIÓN / FECHA","ver"],["SUCURSAL","suc"],["ZONA","zon"]]}
   };
@@ -2118,6 +2176,7 @@ body{background:var(--bg)}
     var nb=$("button.on",nav); if(nb&&nb.scrollIntoView)nb.scrollIntoView({inline:"center",block:"nearest"});
     window.scrollTo({top:0,behavior:"smooth"});
     try{history.replaceState(null,"","#"+id);}catch(e){}
+    try{document.dispatchEvent(new CustomEvent("manual:sheet",{detail:id}));}catch(e){}
   }
   $$("#rolesw button").forEach(function(b){b.onclick=function(){if(b.dataset.r==="none")go("portada");else go(roleSheets(b.dataset.r)[0].dataset.s);};});
   $$("[data-to]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.to);});});
@@ -2405,8 +2464,9 @@ body{background:var(--bg)}
   /* ================= CAMPUS: ingreso por DNI ================= */
   var SB_URL="https://lyvjunfgobisrfdccrnq.supabase.co",SB_KEY="sb_publishable_xrwA7bhVHrinHofCvRfY4Q_QCKdkQ4l";
   var MX={perfil:null,dni:null,roles:["emp"],
-    can:function(r){return r==="all"||this.roles.indexOf(r)>=0;},
-    deny:function(r){toast('<b>🔒 Bloqueado</b> · '+(r==="enc"?"Se habilita al aprobar el examen de Entrenador":"Se habilita al aprobar el examen de Encargado"));}};
+    can:function(r){if(r==="ent")r="enc";return r==="all"||this.roles.indexOf(r)>=0;},
+    deny:function(r){toast('<b>🔒 Bloqueado</b> · '+lockMsg(r));}};
+  function lockMsg(r){return r==="ent"?"Para Entrenadores, Encargados y Gerentes (por puesto o examen de Entrenador aprobado)":r==="enc"?"Se habilita al aprobar el examen de Entrenador":"Se habilita al aprobar el examen de Encargado";}
   function rpc(fn,args){
     return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},body:JSON.stringify(args)})
       .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var e=new Error((j&&j.message)||("HTTP "+r.status));e.server=true;throw e;}return j;});});
@@ -2447,6 +2507,7 @@ body{background:var(--bg)}
     MX.perfil=p;MX.roles=(p.roles&&p.roles.length)?p.roles:["emp"];
     try{localStorage.setItem("mx_dni_"+MARCA,MX.dni);}catch(e){}
     aplicarPerfil(recien);
+    try{document.dispatchEvent(new CustomEvent("manual:login",{detail:p}));}catch(e){}
     gate.classList.add("out");setTimeout(function(){gate.style.display="none";},450);
     var h=(location.hash||"").slice(1),s=sheets.filter(function(x){return x.dataset.s===h;})[0];
     if(s&&MX.can(s.dataset.role))go(h);else go("portada");
@@ -2460,18 +2521,18 @@ body{background:var(--bg)}
     $("#mxUser").parentNode.style.display="";
     // bienvenida personalizada
     var tit=p.origen==="nuevo"&&(recien||(p.progreso&&!p.progreso.ck))?"¡Bienvenido/a a tu primer día, "+esc(p.nombre)+"!":"Hola, "+esc(p.nombre);
-    var next=MX.can("ger")?"Tenés habilitados los manuales de Empleado, Encargado y Gerente.":MX.can("enc")?"Tenés habilitados Empleado y Encargado. Gerente se habilita al aprobar el examen de Encargado.":"Tenés habilitado el manual de Empleado. Encargado se habilita al aprobar el examen de Entrenador.";
+    var next=MX.can("ger")?"Tenés habilitados los manuales de Empleado, Entrenador, Encargado y Gerente.":MX.can("enc")?"Tenés habilitados Empleado, Entrenador y Encargado. Gerente se habilita al aprobar el examen de Encargado.":"Tenés habilitado el manual de Empleado. Entrenador y Encargado se habilitan al aprobar el examen de Entrenador.";
     $("#mxWelcome").innerHTML='<div><b>'+tit+'</b><p>Puesto: <strong>'+esc(p.puesto)+'</strong>'+(p.local?" · Local: <strong>"+esc(p.local)+"</strong>":"")+'. '+next+'</p></div>';
     $("#mxWelcome").style.display="";
     // candados
     $$("#rolesw button").forEach(function(b){var r=b.dataset.r;b.classList.toggle("locked",r!=="none"&&!MX.can(r));});
     $$(".roles .role").forEach(function(c){var b=$("[data-role-go]",c);if(!b)return;var r=b.dataset.roleGo,lk=!MX.can(r);c.classList.toggle("locked",lk);c.classList.toggle("mine",!lk);
-      var tag=$(".lockmsg",c);if(lk&&!tag){c.insertAdjacentHTML("beforeend",'<div class="lockmsg">🔒 '+(r==="enc"?"Se habilita al aprobar el examen de Entrenador":"Se habilita al aprobar el examen de Encargado")+'</div>');}});
+      var tag=$(".lockmsg",c);if(lk&&!tag){c.insertAdjacentHTML("beforeend",'<div class="lockmsg">🔒 '+lockMsg(r)+'</div>');}});
     // datos en encabezados
     setInput("ing_nom",p.nombre+(p.apellido_inicial&&p.apellido_inicial!=="-"?" "+p.apellido_inicial+".":""));
     setInput("ing_suc",p.local);
     if(p.creado){var d=new Date(p.creado);setInput("ing_fec",("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear());}
-    ["emp_suc","enc_suc","ger_suc","emp_est"].forEach(function(k){if(k!=="emp_est")setInput(k,p.local);});
+    ["emp_suc","ent_suc","enc_suc","ger_suc","emp_est"].forEach(function(k){if(k!=="emp_est")setInput(k,p.local);});
     // progreso guardado
     var pr=p.progreso||{};
     if(pr.ck)Object.keys(pr.ck).forEach(function(k){var g=CKR[k];if(!g)return;g.items.forEach(function(it,i){it.classList.toggle("done",pr.ck[k].indexOf(i)>=0);});g.upd(true);});
@@ -2506,10 +2567,14 @@ body{background:var(--bg)}
     var d=q||saved; if(d){$("#gDni").value=cleanDni(d);login(d,true);}else{gView("dni");setTimeout(function(){$("#gDni").focus();},100);}
   })();
 
+  // Para la sección Entrenador (entrenador.js)
+  window.MANUAL_API={MARCA:MARCA,MX:MX,rpc:rpc,toast:toast,esc:esc,go:go};
+
   /* ---------- Hash inicial ---------- */
   var h=(location.hash||"").slice(1);
   go(sheets.some(function(x){return x.dataset.s===h;})?h:"portada");
 })();
 </script>
+<script src="entrenador.js"></script>
 </body>
 </html>
