@@ -598,6 +598,7 @@ $("btnComenzar").addEventListener("click", async () => {
   if (datos.error || !datos.token) {
     const msg = String(datos.error || "");
     alert(/registrado/.test(msg) ? "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo."
+      : /local/.test(msg) ? "Elegí tu local de la lista."
       : /48 hs/.test(msg) ? "Todavía no podés volver a rendir este nivel. Repasá el manual e intentalo más adelante."
       : /aprobado/.test(msg) ? "Ya aprobaste este nivel."
       : /habilitado/.test(msg) ? "Este nivel todavía no está habilitado para tu DNI."
