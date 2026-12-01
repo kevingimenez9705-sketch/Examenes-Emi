@@ -679,8 +679,9 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
 .gbox small{display:block;font-weight:800;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
 .gbox h2{font-size:22px;font-weight:900;text-transform:uppercase;margin:10px 0 4px;color:var(--ink)}
 .gbox p{font-size:13.5px;color:var(--muted);margin-bottom:14px}
-.gbox input{width:100%;font:700 18px Poppins,system-ui;padding:12px 14px;border:2px solid #d5d6d3;border-radius:12px;margin-bottom:10px;text-align:center;color:var(--ink);outline:none}
-.gbox input:focus{border-color:var(--gold)}
+.gbox input,.gbox select{width:100%;font:700 18px Poppins,system-ui;padding:12px 14px;border:2px solid #d5d6d3;border-radius:12px;margin-bottom:10px;text-align:center;color:var(--ink);outline:none}
+.gbox input:focus,.gbox select:focus{border-color:var(--gold)}
+.gbox select{font-size:16px;background:#fff;text-align-last:center}
 #nNom,#nApe,#nLoc{font-size:15px;text-align:left}
 .gbtn{width:100%;justify-content:center;padding:13px;font-size:15px}
 .glink{background:none;border:none;color:var(--muted);font-weight:700;font-size:13px;margin-top:10px;text-decoration:underline}
@@ -722,7 +723,7 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
       <button class="btn gold gbtn" id="gGo">Ingresar</button><div class="gerr" id="gErr"></div></div>
     <div data-v="load" style="display:none"><div class="gspin"></div><p>Buscando tu perfil en el campus…</p></div>
     <div data-v="nuevo" style="display:none"><h2>¡Bienvenido/a!</h2><p>El DNI <b id="nDni"></b> no está en el campus. Creá tu perfil para empezar.</p>
-      <input id="nNom" placeholder="Nombre" maxlength="60" aria-label="Nombre"><input id="nApe" placeholder="Apellido" maxlength="60" aria-label="Apellido"><input id="nLoc" placeholder="Local donde trabajás" maxlength="80" aria-label="Local">
+      <input id="nNom" placeholder="Nombre" maxlength="60" aria-label="Nombre"><input id="nApe" placeholder="Apellido" maxlength="60" aria-label="Apellido"><select id="nLoc" aria-label="Local donde trabajás"><option value="">Elegí el local donde trabajás</option></select>
       <button class="btn gold gbtn" id="nGo">Crear mi perfil</button><button class="glink" id="nBack">Volver</button><div class="gerr" id="nErr"></div></div>
     <div data-v="off" style="display:none"><h2>Sin conexión con el campus</h2><p>No pudimos validar tu DNI en este momento.</p>
       <button class="btn gold gbtn" id="oRetry">Reintentar</button><button class="glink" id="oGuest">Ver solo el manual de Empleado</button></div>
@@ -2005,19 +2006,27 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16p
     gErr("");gView("load");
     rpc("manual_ingresar",{p_marca:MARCA,p_dni:dni}).then(function(r){
       MX.dni=dni;
-      if(r&&r.nuevo){gView("nuevo");$("#nDni").textContent=dni.replace(/\B(?=(\d{3})+(?!\d))/g,".");setTimeout(function(){$("#nNom").focus();},50);return;}
+      if(r&&r.nuevo){gView("nuevo");cargarLocales();$("#nDni").textContent=dni.replace(/\B(?=(\d{3})+(?!\d))/g,".");setTimeout(function(){$("#nNom").focus();},50);return;}
       entrar(r);
     }).catch(function(e){
       if(e.server){gView("dni");gErr("No pudimos validar el DNI. Revisalo y probá de nuevo.");}
       else{gView("off");}
     });
   }
+  // Locales vigentes de la marca (los mismos del examen y el Campus): el registro usa esta lista.
+  function cargarLocales(){
+    if(cargarLocales.ok)return;
+    rpc("locales_marca",{p_marca:MARCA}).then(function(ls){
+      var sel=$("#nLoc");(ls||[]).forEach(function(l){var o=document.createElement("option");o.value=l;o.textContent=l;sel.appendChild(o);});
+      cargarLocales.ok=true;
+    }).catch(function(){$("#nErr").textContent="No se pudo cargar la lista de locales. Probá de nuevo.";});
+  }
   function crear(){
     var n=$("#nNom").value.trim(),a=$("#nApe").value.trim(),l=$("#nLoc").value.trim();
-    if(!n||!a||!l){$("#nErr").textContent="Completá nombre, apellido y local.";return;}
+    if(!n||!a||!l){$("#nErr").textContent="Completá nombre, apellido y elegí tu local.";return;}
     $("#nErr").textContent="";gView("load");
     rpc("manual_crear_perfil",{p_marca:MARCA,p_dni:MX.dni,p_nombre:n,p_apellido:a,p_local:l}).then(function(r){entrar(r,true);})
-      .catch(function(e){gView("nuevo");$("#nErr").textContent=e.server?"No se pudo crear el perfil. Revisá los datos.":"Sin conexión con el campus. Probá de nuevo.";});
+      .catch(function(e){gView("nuevo");$("#nErr").textContent=e.server?(/local/i.test(e.message)?"Elegí tu local de la lista.":"No se pudo crear el perfil. Revisá los datos."):"Sin conexión con el campus. Probá de nuevo.";});
   }
   function entrar(p,recien){
     MX.perfil=p;MX.roles=(p.roles&&p.roles.length)?p.roles:["emp"];
