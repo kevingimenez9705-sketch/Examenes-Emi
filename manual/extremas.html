@@ -1104,6 +1104,7 @@ body{background:var(--bg)}
   </div>
 
   <div class="mxw" id="mxWelcome" style="display:none"></div>
+  <div id="mxPlan"></div>
   <div class="roles">
     <div class="role">
       <div class="rh"><div class="ci"><img src="" data-img="ilu_proc" alt=""></div><div><span class="n">Rol 1</span><h4>Empleado / Polivalente</h4></div></div>
@@ -2170,7 +2171,8 @@ body{background:var(--bg)}
     cur=s;
     sheets.forEach(function(x){x.classList.toggle("on",x===s);});
     $$("button",nav).forEach(function(b){b.classList.toggle("on",(b.dataset.s||"portada")===id);});
-    visited[id]=1;
+    var nuevaFicha=!visited[id];visited[id]=1;
+    if(nuevaFicha&&MX.perfil)guardar();
     var rs=role==="none"?[]:roleSheets(role), seen=rs.filter(function(x){return visited[x.dataset.s];}).length;
     $("#progBar").style.width=(rs.length?seen/rs.length*100:0)+"%";
     var nb=$("button.on",nav); if(nb&&nb.scrollIntoView)nb.scrollIntoView({inline:"center",block:"nearest"});
@@ -2536,6 +2538,7 @@ body{background:var(--bg)}
     // progreso guardado
     var pr=p.progreso||{};
     if(pr.ck)Object.keys(pr.ck).forEach(function(k){var g=CKR[k];if(!g)return;g.items.forEach(function(it,i){it.classList.toggle("done",pr.ck[k].indexOf(i)>=0);});g.upd(true);});
+    if(pr.vis&&pr.vis.forEach)pr.vis.forEach(function(x){visited[x]=1;});
     if(pr.meta)Object.keys(pr.meta).forEach(function(k){$$('input[data-k="'+k+'"]').forEach(function(i){i.value=pr.meta[k];});});
     if(p.origen==="nuevo"){var fd=$(".firstday");if(fd)fd.classList.add("hl");}
   }
@@ -2546,7 +2549,8 @@ body{background:var(--bg)}
       var ck={},meta={};
       Object.keys(CKR).forEach(function(k){var a=[];CKR[k].items.forEach(function(it,i){if(it.classList.contains("done"))a.push(i);});if(a.length)ck[k]=a;});
       $$("input[data-k]").forEach(function(i){if(i.value)meta[i.dataset.k]=i.value.slice(0,80);});
-      var body={ck:ck,meta:meta,v:1,ts:new Date().toISOString()};MX.perfil.progreso=body;
+      var body={ck:ck,meta:meta,vis:Object.keys(visited),completo:completitud(),v:1,ts:new Date().toISOString()};MX.perfil.progreso=body;
+      try{document.dispatchEvent(new CustomEvent("manual:progreso",{detail:body}));}catch(e){}
       $("#mxSave").className="mxs saving";
       rpc("manual_guardar_progreso",{p_marca:MARCA,p_dni:MX.dni,p_progreso:body}).then(function(){$("#mxSave").className="mxs ok";}).catch(function(){$("#mxSave").className="mxs err";});
     },1200);
@@ -2568,7 +2572,26 @@ body{background:var(--bg)}
   })();
 
   // Para la sección Entrenador (entrenador.js)
-  window.MANUAL_API={MARCA:MARCA,MX:MX,rpc:rpc,toast:toast,esc:esc,go:go};
+  // Partes del manual (Empleado incluye la bienvenida): fichas leídas y actividades tildadas.
+  function partesManual(){
+    var out={};
+    ["emp","ent","enc","ger"].forEach(function(r){
+      var ss=sheets.filter(function(x){return x.dataset.role===r||(r==="emp"&&x.dataset.role==="all");});
+      var fl=ss.filter(function(x){return visited[x.dataset.s];}).length,ad=0,at=0;
+      Object.keys(CKR).forEach(function(k){var its=CKR[k].items;if(!its.length)return;var sh=its[0].closest(".sheet");if(ss.indexOf(sh)<0)return;
+        at+=its.length;ad+=its.filter(function(c){return c.classList.contains("done");}).length;});
+      out[r]={fichas:fl,fichasTot:ss.length,act:ad,actTot:at,completa:ss.length>0&&fl===ss.length&&ad===at};
+    });
+    return out;
+  }
+  function completitud(){
+    var prev=(MX.perfil&&MX.perfil.progreso&&MX.perfil.progreso.completo)||{},pm=partesManual(),o={},d=new Date();
+    var hoy=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+    Object.keys(pm).forEach(function(r){if(pm[r].completa)o[r]=prev[r]||hoy;});
+    return o;
+  }
+  // Para la sección Entrenador (entrenador.js) y el plan de carrera (plan.js)
+  window.MANUAL_API={MARCA:MARCA,MX:MX,rpc:rpc,toast:toast,esc:esc,go:go,partes:partesManual};
 
   /* ---------- Hash inicial ---------- */
   var h=(location.hash||"").slice(1);
@@ -2576,5 +2599,6 @@ body{background:var(--bg)}
 })();
 </script>
 <script src="entrenador.js"></script>
+<script src="plan.js"></script>
 </body>
 </html>

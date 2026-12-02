@@ -427,13 +427,24 @@ function elegirMarca(m) {
 
 function limpiarDni(v) { return String(v).replace(/\D/g, ""); }
 
+// Plan de carrera del DNI consultado (null = no aplica, por ejemplo Mania).
+let planDni = null;
+function textoPlan(p, examen) {
+  if (!p) return "";
+  if (!p.completo) return "Para rendir el examen de " + examen + " te falta completar tu Nivel " + p.nivel +
+    " del plan de carrera: " + (p.faltan || []).join(", ") + ". Seguí tu manual y los talleres.";
+  return "¡Completaste tu Nivel " + p.nivel + "! Ya estás habilitado/a para el examen de " + examen +
+    ". Capacitación te va a citar a sala para rendirlo.";
+}
+
 // Devuelve { aprobados: [niveles], habilitados: [niveles], desaprobados: { nivel: fecha ISO del último intento no aprobado } }.
 async function leerProgreso(dni) {
   const r = await rpc("estado_dni", { p_marca: marca.examen, p_dni: dni });
   if (!r.ok) throw new Error("Supabase " + r.status);
   const d = (await r.json()) || {};
   return { aprobados: d.aprobados || [], habilitados: d.habilitados || [], desaprobados: d.desaprobados || {},
-    requiereRegistro: !!d.requiere_registro, registrado: d.registrado !== false, perfil: d.perfil || null };
+    requiereRegistro: !!d.requiere_registro, registrado: d.registrado !== false, perfil: d.perfil || null,
+    plan: d.plan || null };
 }
 
 function rpc(nombre, datos) {
@@ -464,7 +475,11 @@ function estadoNivel(i) {
   if (aprobados.includes(NIVELES[i].id)) return "hecho";
   if (i < tope) return "eximido";
   if (!NIVELES.slice(tope, i).every((n) => aprobados.includes(n.id))) return "bloq";
-  return habilitaDesde(NIVELES[i].id) ? "espera" : "disponible";
+  if (habilitaDesde(NIVELES[i].id)) return "espera";
+  // Plan de carrera: quien sigue el plan rinde con el nivel completo y citado a sala ese día.
+  if (planDni && planDni.sigue_plan && i + 1 > planDni.aprobado_hasta && i + 1 === planDni.nivel
+      && !(planDni.completo && planDni.citado_hoy)) return "plan";
+  return "disponible";
 }
 
 function pintarNiveles() {
@@ -481,6 +496,7 @@ function pintarNiveles() {
         : est === "eximido" ? '<span class="etq sd">Eximido</span>'
         : est === "disponible" ? '<span class="etq sd">Disponible</span>'
         : est === "espera" ? '<span class="etq mal">En espera</span>'
+        : est === "plan" ? '<span class="etq mal">' + (planDni.completo ? "Esperando citación" : "Plan incompleto") + "</span>"
         : '<span class="etq mal">Bloqueado</span>');
     if (est === "disponible") b.addEventListener("click", () => elegirNivel(i, b));
     cont.appendChild(b);
@@ -490,6 +506,8 @@ function pintarNiveles() {
   else {
     $("bloqueDatos").classList.add("oculto");
     const k = NIVELES.findIndex((_, j) => estadoNivel(j) === "espera");
+    const kp = NIVELES.findIndex((_, j) => estadoNivel(j) === "plan");
+    if (kp >= 0) { $("estadoDni").textContent = textoPlan(planDni, NIVELES[kp].nombre); return; }
     $("estadoDni").textContent = k >= 0
       ? "Todavía no podés volver a rendir el nivel " + NIVELES[k].nombre + ". Repasá el manual e intentalo más adelante."
       : "Aprobaste todos los niveles.";
@@ -544,6 +562,7 @@ $("btnConsultar").addEventListener("click", async () => {
     habilitados = prog.habilitados;
     desaprobados = prog.desaprobados;
     perfil = prog.perfil;
+    planDni = prog.plan;
     postulante.dni = dni;
     // Todo empieza en el registro del manual: sin registro no se rinde (Sabores y Extremas).
     if (prog.requiereRegistro && !prog.registrado) {
@@ -597,7 +616,10 @@ $("btnComenzar").addEventListener("click", async () => {
   btn.textContent = "Comenzar examen";
   if (datos.error || !datos.token) {
     const msg = String(datos.error || "");
-    alert(/registrado/.test(msg) ? "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo."
+    alert(/plan incompleto/.test(msg) ? "Para rendir este examen te falta completar tu Nivel " + (datos.nivel_plan || "") +
+          " del plan de carrera: " + (datos.faltan || []).join(", ") + "."
+      : /sin citacion/.test(msg) ? "Ya completaste tu nivel. El examen se rinde en sala, cuando Capacitación te cita."
+      : /registrado/.test(msg) ? "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo."
       : /local/.test(msg) ? "Elegí tu local de la lista."
       : /48 hs/.test(msg) ? "Todavía no podés volver a rendir este nivel. Repasá el manual e intentalo más adelante."
       : /aprobado/.test(msg) ? "Ya aprobaste este nivel."

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asistencia a talleres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#1E211F; --papel:#FFFFFF; --fondo:#ECEFE9; --verde:#0E6E43; --verde-suave:#E2EFE7;
+  --alerta:#B22B1F; --alerta-suave:#FBEAE8; --gris:#6B726D; --linea:#D6DBD4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--tinta);font:16px/1.5 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.caja{width:100%;max-width:420px;background:var(--papel);border-radius:18px;padding:28px 24px;box-shadow:0 20px 50px -24px rgba(0,0,0,.35);border-top:6px solid var(--verde)}
+small.k{display:block;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--verde)}
+h1{font-size:26px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
+p.g{color:var(--gris);font-size:14.5px;margin-bottom:16px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+input{width:100%;padding:12px 14px;border:2px solid var(--linea);border-radius:12px;font-size:20px;font-weight:700;text-align:center;background:#fff}
+input:focus{border-color:var(--verde);outline:none}
+#codigo{letter-spacing:.3em;text-transform:uppercase}
+button{width:100%;margin-top:18px;border:0;border-radius:999px;padding:14px;background:var(--verde);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.res{margin-top:16px;border-radius:12px;padding:12px 14px;font-size:15px;display:none}
+.res.ok{display:block;background:var(--verde-suave);color:var(--verde)}
+.res.err{display:block;background:var(--alerta-suave);color:var(--alerta)}
+.res b{display:block;font-size:17px}
+.pie{margin-top:16px;font-size:13px;color:var(--gris);text-align:center}
+.pie a{color:var(--verde)}
+</style>
+</head>
+<body>
+<main class="caja">
+  <small class="k">Plan de carrera · Talleres</small>
+  <h1>Registrá tu asistencia</h1>
+  <p class="g">Poné tu DNI y el código que te da el capacitador en la sala. Queda tildado en tu plan de carrera.</p>
+  <form id="f" autocomplete="off">
+    <label for="dni">DNI (sin puntos)</label>
+    <input id="dni" inputmode="numeric" maxlength="10" placeholder="12345678" required>
+    <label for="codigo">Código del taller</label>
+    <input id="codigo" maxlength="6" placeholder="K7M4" required>
+    <button id="btn" type="submit">Registrar asistencia</button>
+  </form>
+  <div class="res" id="res" role="status"></div>
+  <p class="pie">¿Todavía no te registraste? Hacelo primero en el <a href="index.html">manual operativo</a> con tu DNI.</p>
+</main>
+<script>
+(function () {
+  var URL_SB = "https://lyvjunfgobisrfdccrnq.supabase.co";
+  var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dmp1bmZnb2Jpc3JmZGNjcm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNTc5MTYsImV4cCI6MjEwNTgzMzkxNn0.-glFu4WVy_1c2-gBgu85Q31gwPZzxZmOlKAh6W1KZ-k";
+  var $ = function (id) { return document.getElementById(id); };
+  var q = null; try { q = new URLSearchParams(location.search).get("c"); } catch (e) { q = null; }
+  if (q) $("codigo").value = String(q).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  try { var d = localStorage.getItem("taller_dni"); if (d) $("dni").value = d; } catch (e) { /* sin almacenamiento */ }
+  $("dni").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 8); });
+  $("codigo").addEventListener("input", function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); });
+  (q ? $("dni") : $("codigo")).focus();
+  function mostrar(ok, titulo, texto) {
+    var r = $("res"); r.className = "res " + (ok ? "ok" : "err");
+    r.innerHTML = "<b></b><span></span>"; r.firstChild.textContent = titulo; r.lastChild.textContent = texto || "";
+  }
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dni = $("dni").value, cod = $("codigo").value;
+    if (!/^\d{7,8}$/.test(dni)) { mostrar(false, "Revisá tu DNI", "Son 7 u 8 números, sin puntos."); return; }
+    if (cod.length < 4) { mostrar(false, "Revisá el código", "Lo da el capacitador en la sala."); return; }
+    $("btn").disabled = true; $("btn").textContent = "Registrando…";
+    fetch(URL_SB + "/rest/v1/rpc/taller_registrar", { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY },
+      body: JSON.stringify({ p_codigo: cod, p_dni: dni }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); })
+      .then(function (x) {
+        var j = x.j;
+        if (!x.ok) mostrar(false, "No se pudo registrar", "Revisá el DNI y probá de nuevo.");
+        else if (j.error === "codigo invalido") mostrar(false, "Código no válido", "Puede estar mal escrito o el taller ya cerró. Pedíselo de nuevo al capacitador.");
+        else if (j.error === "no registrado") mostrar(false, "Tu DNI no está registrado", "Primero creá tu perfil en el manual operativo y después registrá el taller.");
+        else if (j.ok) {
+          try { localStorage.setItem("taller_dni", dni); } catch (e) { /* sin almacenamiento */ }
+          mostrar(true, (j.ya ? "Ya estabas registrado/a" : "¡Listo" + (j.nombre ? ", " + j.nombre : "") + "!"),
+            "Quedó registrada tu asistencia a " + j.taller + " en tu plan de carrera.");
+        } else mostrar(false, "No se pudo registrar", "Probá de nuevo en un momento.");
+      })
+      .catch(function () { mostrar(false, "Sin conexión", "Revisá tu conexión y probá de nuevo."); })
+      .then(function () { $("btn").disabled = false; $("btn").textContent = "Registrar asistencia"; });
+  });
+})();
+</script>
+</body>
+</html>
