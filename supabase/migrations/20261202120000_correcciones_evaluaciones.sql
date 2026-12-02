@@ -12,6 +12,9 @@
 --      papel manteca: la correcta pasa a "2 a 3 veces".
 --  · Gerente (30): papel manteca, igual que en Encargado.
 --
+-- MANIA
+--  · Entrenador (21): papel manteca, igual que en Sabores.
+--
 -- EXTREMAS
 --  · Gerente (30): la 21 (matafuegos) cambia el texto; la 24 (parrilla) pasa a
 --    "200° a 220°"; la 26 (cámara) cambia una opción incorrecta.
@@ -59,6 +62,11 @@ on conflict (marca, nivel, id) do update set
 update public.preguntas
    set opciones = '["2 a 3 veces","1 vez","5 veces","8 horas"]'::jsonb, correcta = '0'::jsonb
  where marca = 'sabores' and ((nivel = 'encargado' and id = 133) or (nivel = 'gerente' and id = 230));
+
+-- ================= MANIA =================
+update public.preguntas
+   set opciones = '["2 a 3 veces","1 vez","5 veces","8 horas"]'::jsonb, correcta = '0'::jsonb
+ where marca = 'mania' and nivel = 'entrenador' and id = 623;
 
 -- ================= EXTREMAS =================
 update public.preguntas
