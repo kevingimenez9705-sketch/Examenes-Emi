@@ -56,7 +56,7 @@
       return '<span class="pl-n ' + c + '"><i>' + (n < nv ? "✓" : n) + "</i>" + esc(t) + "</span>";
     }).join("");
     var lista = items.map(function (i) {
-      var det = i.ok ? (i.fuente === "puesto" ? "Aprobado por puesto" : i.fecha ? "Hecho el " + String(i.fecha).split("-").reverse().join("/") : "Hecho")
+      var det = i.ok ? (i.fuente === "puesto" ? "Aprobado por puesto" : i.fuente === "habilitado" ? "Habilitado por Capacitación" : i.fecha ? "Hecho el " + String(i.fecha).split("-").reverse().join("/") : "Hecho")
         : i.tipo === "manual" ? avanceManual(nv) : (COMO[i.tipo] || "");
       return '<div class="pl-it' + (i.ok ? " ok" : "") + '"><span class="pl-bx">' + (i.ok ? "✓" : "") + "</span><span><b>" + esc(i.nombre) + "</b><small>" + esc(det) + "</small></span></div>";
     }).join("");
