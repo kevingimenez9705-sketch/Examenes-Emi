@@ -46,6 +46,8 @@
       aviso = '<div class="pl-aviso ok"><b>★ ¡Nivel 4 completo!</b><p>Quedás como referente para subir a Gerente Zonal.</p></div>';
     } else if (!plan.sigue_plan) {
       aviso = '<div class="pl-aviso neutro"><b>Tu Nivel ' + nv + ' está aprobado por tu puesto.</b>' + (ex ? "<p>Podés rendir el examen de " + esc(ex) + " como hasta ahora.</p>" : "") + "</div>";
+    } else if (plan.habilitado && ex) {
+      aviso = '<div class="pl-aviso ok"><b>Capacitación te habilitó</b><p>Ya podés rendir el examen de ' + esc(ex) + ', sin citación. <a href="../index.html">Ir al examen</a></p></div>';
     } else if (plan.completo && ex) {
       aviso = plan.citado_hoy
         ? '<div class="pl-aviso ok"><b>Hoy estás citado/a a sala</b><p>Ya podés rendir el examen de ' + esc(ex) + '. <a href="../index.html">Ir al examen</a></p></div>'
@@ -70,7 +72,7 @@
           '<p class="pl-sub">¿Fuiste a un taller? <a href="../taller.html">Registrá tu asistencia con el código</a>.</p>'
         : "") +
       "</div>";
-    if (plan.sigue_plan && plan.completo && ex && !avisado) {
+    if (plan.sigue_plan && plan.completo && !plan.habilitado && ex && !avisado) {
       avisado = true;
       toast("<b>🎉 Nivel " + nv + " completo</b> · Capacitación te va a citar a sala para el examen de " + esc(ex));
     }

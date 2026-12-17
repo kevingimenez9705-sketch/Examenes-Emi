@@ -477,8 +477,9 @@ function estadoNivel(i) {
   if (!NIVELES.slice(tope, i).every((n) => aprobados.includes(n.id))) return "bloq";
   if (habilitaDesde(NIVELES[i].id)) return "espera";
   // Plan de carrera: quien sigue el plan rinde con el nivel completo y citado a sala ese día.
+  // Si Capacitación lo habilitó para ese nivel, rinde sin citación.
   if (planDni && planDni.sigue_plan && i + 1 > planDni.aprobado_hasta && i + 1 === planDni.nivel
-      && !(planDni.completo && planDni.citado_hoy)) return "plan";
+      && !(planDni.completo && (planDni.citado_hoy || planDni.habilitado))) return "plan";
   return "disponible";
 }
 
