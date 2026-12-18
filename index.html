@@ -237,7 +237,6 @@ thead th{background:#F7FAFF;font-weight:700;color:var(--gris)}
       <button class="btn" id="btnConsultar">Consultar</button>
     </div>
     <p class="gris" id="estadoDni" style="font-size:.85rem;margin-top:.5rem"></p>
-    <a class="btn sec oculto" id="lnkManual" href="#" style="display:inline-block;margin-top:.75rem;text-decoration:none">📘 Ver mi manual operativo</a>
 
     <div id="bloqueNiveles" class="oculto">
       <div class="niveles" id="niveles"></div>
@@ -352,7 +351,7 @@ let restante = 0;
 let aprobados = [];           // ids de niveles aprobados por el DNI
 let habilitados = [];         // ids de niveles habilitados a mano por Capacitación
 let desaprobados = {};        // nivel -> fecha ISO del último intento no aprobado
-let perfil = null;            // { nombre, local } del registro (listado de RR.HH. o perfil del manual)
+let perfil = null;            // { nombre, local } del registro (listado de RR.HH., perfil o habilitación)
 let cronometro = null;
 let inicio = null;
 let motivoCierre = null;
@@ -420,22 +419,12 @@ function elegirMarca(m) {
   mostrarPerfil();
   $("bloqueNiveles").classList.add("oculto");
   $("estadoDni").textContent = "";
-  mostrarManual(null);
   pintarMarcas();
   try { history.replaceState(null, "", "?marca=" + m.id); } catch (e) { /* sin historial */ }
 }
 
 function limpiarDni(v) { return String(v).replace(/\D/g, ""); }
 
-// Plan de carrera del DNI consultado (null = no aplica, por ejemplo Mania).
-let planDni = null;
-function textoPlan(p, examen) {
-  if (!p) return "";
-  if (!p.completo) return "Para rendir el examen de " + examen + " te falta completar tu Nivel " + p.nivel +
-    " del plan de carrera: " + (p.faltan || []).join(", ") + ". Seguí tu manual y los talleres.";
-  return "¡Completaste tu Nivel " + p.nivel + "! Ya estás habilitado/a para el examen de " + examen +
-    ". Capacitación te va a citar a sala para rendirlo.";
-}
 
 // Devuelve { aprobados: [niveles], habilitados: [niveles], desaprobados: { nivel: fecha ISO del último intento no aprobado } }.
 async function leerProgreso(dni) {
@@ -476,10 +465,6 @@ function estadoNivel(i) {
   if (i < tope) return "eximido";
   if (!NIVELES.slice(tope, i).every((n) => aprobados.includes(n.id))) return "bloq";
   if (habilitaDesde(NIVELES[i].id)) return "espera";
-  // Plan de carrera: quien sigue el plan rinde con el nivel completo y citado a sala ese día.
-  // Si Capacitación lo habilitó para ese nivel, rinde sin citación.
-  if (planDni && planDni.sigue_plan && i + 1 > planDni.aprobado_hasta && i + 1 === planDni.nivel
-      && !(planDni.completo && (planDni.citado_hoy || planDni.habilitado))) return "plan";
   return "disponible";
 }
 
@@ -497,7 +482,6 @@ function pintarNiveles() {
         : est === "eximido" ? '<span class="etq sd">Eximido</span>'
         : est === "disponible" ? '<span class="etq sd">Disponible</span>'
         : est === "espera" ? '<span class="etq mal">En espera</span>'
-        : est === "plan" ? '<span class="etq mal">' + (planDni.completo ? "Esperando citación" : "Plan incompleto") + "</span>"
         : '<span class="etq mal">Bloqueado</span>');
     if (est === "disponible") b.addEventListener("click", () => elegirNivel(i, b));
     cont.appendChild(b);
@@ -507,10 +491,8 @@ function pintarNiveles() {
   else {
     $("bloqueDatos").classList.add("oculto");
     const k = NIVELES.findIndex((_, j) => estadoNivel(j) === "espera");
-    const kp = NIVELES.findIndex((_, j) => estadoNivel(j) === "plan");
-    if (kp >= 0) { $("estadoDni").textContent = textoPlan(planDni, NIVELES[kp].nombre); return; }
     $("estadoDni").textContent = k >= 0
-      ? "Todavía no podés volver a rendir el nivel " + NIVELES[k].nombre + ". Repasá el manual e intentalo más adelante."
+      ? "Todavía no podés volver a rendir el nivel " + NIVELES[k].nombre + ". Intentalo más adelante."
       : "Aprobaste todos los niveles.";
   }
 }
@@ -530,19 +512,9 @@ pintarMarcas();
 
 $("f_dni").addEventListener("input", () => {
   $("f_dni").value = limpiarDni($("f_dni").value).slice(0, 8);
-  $("bloqueNiveles").classList.add("oculto"); $("estadoDni").textContent = ""; mostrarManual(null);
+  $("bloqueNiveles").classList.add("oculto"); $("estadoDni").textContent = "";
   perfil = null; mostrarPerfil(); });
 $("f_dni").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnConsultar").click(); });
-
-// Manual operativo interactivo (Sabores / Extremas): abre personalizado según el DNI
-const MANUALES = { sabores: "manual/sabores.html", hex: "manual/extremas.html" };
-function mostrarManual(dni, registrarse) {
-  const a = $("lnkManual"), url = MANUALES[marca.examen];
-  if (!dni || !url) { a.classList.add("oculto"); return; }
-  a.href = url + "?dni=" + encodeURIComponent(dni);
-  a.textContent = registrarse ? "📘 Registrarme en el manual" : "📘 Ver mi manual operativo";
-  a.classList.remove("oculto");
-}
 
 // Con perfil registrado se rinde con esos datos: no se piden nombre, apellido ni local.
 function mostrarPerfil() {
@@ -563,13 +535,11 @@ $("btnConsultar").addEventListener("click", async () => {
     habilitados = prog.habilitados;
     desaprobados = prog.desaprobados;
     perfil = prog.perfil;
-    planDni = prog.plan;
     postulante.dni = dni;
-    // Todo empieza en el registro del manual: sin registro no se rinde (Sabores y Extremas).
+    // Sin registro no se rinde (Sabores y Extremas): el listado de RR.HH. o una habilitación de Capacitación.
     if (prog.requiereRegistro && !prog.registrado) {
-      $("estadoDni").textContent = "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo y después volvé a rendir.";
+      $("estadoDni").textContent = "Tu DNI todavía no está registrado. Pedile a Capacitación que te habilite para rendir.";
       $("bloqueNiveles").classList.add("oculto");
-      mostrarManual(dni, true);
       return;
     }
     mostrarPerfil();
@@ -580,7 +550,6 @@ $("btnConsultar").addEventListener("click", async () => {
       ? ("Niveles aprobados: " + NIVELES.filter((n) => aprobados.includes(n.id)).map((n) => n.nombre).join(", ") + ". " + habilitado).trim()
       : habilitado || "Sin exámenes aprobados. Empezás por Entrenador.";
     $("bloqueNiveles").classList.remove("oculto");
-    mostrarManual(dni);
     pintarNiveles();
   } catch (e) {
     $("estadoDni").textContent = "No se pudo consultar el progreso. Probá de nuevo.";
@@ -617,12 +586,9 @@ $("btnComenzar").addEventListener("click", async () => {
   btn.textContent = "Comenzar examen";
   if (datos.error || !datos.token) {
     const msg = String(datos.error || "");
-    alert(/plan incompleto/.test(msg) ? "Para rendir este examen te falta completar tu Nivel " + (datos.nivel_plan || "") +
-          " del plan de carrera: " + (datos.faltan || []).join(", ") + "."
-      : /sin citacion/.test(msg) ? "Ya completaste tu nivel. El examen se rinde en sala, cuando Capacitación te cita."
-      : /registrado/.test(msg) ? "Tu DNI todavía no está registrado. Primero creá tu perfil en el manual operativo."
+    alert(/registrado/.test(msg) ? "Tu DNI todavía no está registrado. Pedile a Capacitación que te habilite para rendir."
       : /local/.test(msg) ? "Elegí tu local de la lista."
-      : /48 hs/.test(msg) ? "Todavía no podés volver a rendir este nivel. Repasá el manual e intentalo más adelante."
+      : /48 hs/.test(msg) ? "Todavía no podés volver a rendir este nivel. Intentalo más adelante."
       : /aprobado/.test(msg) ? "Ya aprobaste este nivel."
       : /habilitado/.test(msg) ? "Este nivel todavía no está habilitado para tu DNI."
       : "No se pudo iniciar el examen. Revisá tu conexión y probá de nuevo.");
